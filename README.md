@@ -18,7 +18,7 @@ The delete-data form writes a request to Firestore (`deletionRequests`); a confi
 
 - Emails link here with the secrets in the URL **fragment**: `confirm.html#id=…&token=…&project=<firebaseProjectId>`. A fragment is never sent to a server, so it is not in any access log. The script reads it, then removes it from the address bar (`history.replaceState`).
 - `project` selects the `finalizeDeletion` URL from the `FINALIZE_URLS` allowlist in `confirm.js`. The page never calls a URL taken from the link. **When a Firebase project is added or renamed, update `FINALIZE_URLS` and the `connect-src` in the page's Content-Security-Policy together.**
-- Links emailed before the fragment change (`?id=…&token=…&finalize=…`) still work until they expire (24 hours); their `finalize` value is used only if it exactly equals an allowlisted URL. Remove that branch from `confirm.js` once those links have expired, together with the `confirmDeletion` function.
+- Links in the old query-string format (`?id=…&token=…&finalize=…`, sent by the `confirmDeletion` function that was removed on 2026-12-13) are no longer read: they show the invalid-link message and nothing is sent. Their tokens (24 hours) had all expired.
 - The page loads no third-party resources (no web fonts) and sets `referrer: no-referrer` and a CSP meta tag, because GitHub Pages cannot send headers.
 - `409` and `500` from `finalizeDeletion` leave the button usable ("try again"); only `200` with an outcome, or `400` (invalid), takes the user to `done.html`.
 

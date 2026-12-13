@@ -38,19 +38,12 @@ test("never takes a URL to call from the link", () => {
   );
 });
 
-test("accepts a legacy query link only when finalize is exactly an allowlisted URL", () => {
+test("ignores query-string links (the removed confirmDeletion format), even with an allowlisted URL", () => {
   const q = (finalize) => `?id=req1&token=${TOKEN}&finalize=${encodeURIComponent(finalize)}`;
-  assert.deepEqual(resolveLink("", q(PROD), SITE), { id: "req1", token: TOKEN, finalizeUrl: PROD });
-  assert.equal(resolveLink("", q(DEV), SITE).finalizeUrl, DEV);
-  for (const bad of [
-    "https://evil.example/finalizeDeletion",
-    PROD + "/extra",
-    PROD + "?x=1",
-    "https://asia-south1-gubbigo-firebase.cloudfunctions.net.evil.example/finalizeDeletion",
-    "",
-  ]) {
-    assert.equal(resolveLink("", q(bad), SITE), null, bad);
+  for (const finalize of [PROD, DEV, "https://evil.example/finalizeDeletion", ""]) {
+    assert.equal(resolveLink("", q(finalize), SITE), null, finalize);
   }
+  assert.equal(resolveLink("", `?id=req1&token=${TOKEN}&project=gubbigo-firebase`, SITE), null);
   assert.equal(resolveLink("", `?id=req1&token=${TOKEN}`, SITE), null);
 });
 
@@ -155,6 +148,17 @@ test("page: strips the secrets from the address bar, then deletes only on click"
   assert.equal(init.referrerPolicy, "no-referrer");
   assert.equal(init.credentials, "omit");
   assert.deepEqual(calls.replace, ["done.html?result=done"]);
+});
+
+test("page: an old query-string link shows the error, sends nothing and is still stripped", async () => {
+  const { elements, calls } = runPage({
+    search: `?id=req1&token=${TOKEN}&finalize=${encodeURIComponent(PROD)}`,
+    response: reply(200, { outcome: "done" }),
+  });
+  assert.equal(elements["link-error"].hidden, false);
+  assert.equal(elements["confirm-box"].hidden, true);
+  assert.equal(calls.fetch.length, 0);
+  assert.deepEqual(calls.replaceState, [[null, "", "/delete-data/confirm.html"]]);
 });
 
 test("page: an unusable link shows the error and sends nothing", async () => {

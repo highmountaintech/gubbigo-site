@@ -5,10 +5,10 @@
  *  - New emails link here with the secrets in the URL FRAGMENT:
  *      confirm.html#id=<requestId>&token=<token>&project=<firebaseProjectId>
  *    A fragment is never sent to a server, so it is not in any access log.
- *  - Links emailed before that change used the query string:
- *      confirm.html?id=…&token=…&finalize=<function url>
- *    They are accepted until they expire (tokens last 24 hours), and the
- *    `finalize` value is honoured only if it exactly equals an allowlisted URL.
+ *  - Older emails linked to a `confirmDeletion` function with the secrets in the
+ *    query string. That function was removed on 2026-12-13 and those links (24 h)
+ *    have expired, so query-string links are no longer read: they show the
+ *    invalid-link message and nothing is sent.
  *
  * The page never takes a URL to call from the link. `project` selects an entry
  * of FINALIZE_URLS below; anything else is treated as an invalid link and no
@@ -28,12 +28,6 @@
   var REQUEST_ID = /^[A-Za-z0-9_-]{1,128}$/;
   var TOKEN = /^[A-Za-z0-9_-]{1,256}$/;
 
-  function allowedUrls() {
-    return Object.keys(FINALIZE_URLS).map(function (project) {
-      return FINALIZE_URLS[project];
-    });
-  }
-
   function finalizeUrlForProject(project, hostname) {
     if (Object.prototype.hasOwnProperty.call(FINALIZE_URLS, project)) {
       return FINALIZE_URLS[project];
@@ -46,29 +40,14 @@
 
   /**
    * Reads the link. Returns { id, token, finalizeUrl } or null when it cannot be used.
-   * `hash` and `search` are location.hash and location.search; `hostname` is location.hostname.
+   * `hash` is location.hash and `hostname` is location.hostname. Only the fragment is
+   * read: the query string (`search`, kept in the signature for callers) is ignored.
    */
   function resolveLink(hash, search, hostname) {
     var fromHash = new URLSearchParams(String(hash || "").replace(/^#/, ""));
-    var fromQuery = new URLSearchParams(String(search || ""));
-
-    var id;
-    var token;
-    var finalizeUrl = null;
-
-    if (fromHash.get("id") && fromHash.get("token")) {
-      id = fromHash.get("id");
-      token = fromHash.get("token");
-      finalizeUrl = finalizeUrlForProject(fromHash.get("project") || "", hostname);
-    } else if (fromQuery.get("id") && fromQuery.get("token")) {
-      // Legacy link. The URL it carries is used only if it is exactly one we allow.
-      id = fromQuery.get("id");
-      token = fromQuery.get("token");
-      var legacy = fromQuery.get("finalize");
-      if (legacy && allowedUrls().indexOf(legacy) !== -1) {
-        finalizeUrl = legacy;
-      }
-    }
+    var id = fromHash.get("id");
+    var token = fromHash.get("token");
+    var finalizeUrl = id && token ? finalizeUrlForProject(fromHash.get("project") || "", hostname) : null;
 
     if (!id || !token || !finalizeUrl || !REQUEST_ID.test(id) || !TOKEN.test(token)) {
       return null;
