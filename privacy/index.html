@@ -39,7 +39,7 @@
       <div class="page-header">
         <p class="eyebrow">Legal</p>
         <h1>Privacy Policy</h1>
-        <p class="meta">Effective date: 25 October 2026 · Last updated: 25 November 2026</p>
+        <p class="meta">Effective date: 25 October 2026 · Last updated: 15 December 2026</p>
       </div>
 
       <article class="doc">
@@ -157,7 +157,13 @@
           out anyway. <strong>Delete account</strong> on the Profile screen is available after you
           have saved progress with Google. It asks you to confirm with Google, then deletes the
           progress document, deletes the Firebase account, and clears lesson progress on this
-          device. A new empty anonymous account then starts on the device.
+          device. A new empty anonymous account then starts on the device. To confirm the deletion,
+          we email that Google account’s address once the account is gone. For this the app briefly
+          stores the address on our server; it is deleted as soon as the email is sent, and in any
+          case within 2 days. The server also keeps a short deletion record (only the account id,
+          the deletion time and an expiry time, no name, email, or progress) for about a day, and
+          no more than 2 days, so the app on any other device still signed in to that account
+          knows it was deleted.
         </p>
         <p>
           <strong>Anonymous accounts.</strong> If you never save progress with Google, your account
@@ -294,8 +300,10 @@
               <td>ZeptoMail (Zoho)</td>
               <td>
                 Sends the confirmation and result emails for the account-deletion request form
-                (see the <a href="../delete-data/">delete-data page</a>). Receives only the email
-                address you submit there and the message content, never your lesson progress.
+                (see the <a href="../delete-data/">delete-data page</a>), and the email confirming
+                that an account deleted in the app is gone. Receives only the email address (the
+                one you submit on the form, or the Google account’s address for an in-app deletion)
+                and the message content, never your lesson progress.
               </td>
               <td>
                 <a href="https://www.zoho.com/privacy.html" rel="noopener noreferrer"
@@ -451,6 +459,12 @@
           <li>
             <strong>Google name and email:</strong> stay on the Firebase account until that account
             is deleted. They are not stored in the progress document.
+          </li>
+          <li>
+            <strong>Account deletion in the app:</strong> the Google email used for the
+            confirmation email is deleted as soon as that email is sent, and in any case within 2
+            days. The deletion record (account id, deletion time and expiry time only) is deleted
+            automatically after about a day, and no more than 2 days.
           </li>
           <li>
             <strong>Delete-my-data requests:</strong> the email and optional note you submit on the
